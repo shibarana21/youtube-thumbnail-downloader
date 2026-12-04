@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YT Snap - YouTube Thumbnail Downloader</title>
+  <style>
+    :root {
+      --bg-dark: #070F1E;
+      --bg-card: #0F1B30;
+      --bg-card-hover: #162644;
+      --border-color: #1E3456;
+      --text-main: #F0F6FF;
+      --text-muted: #8E9DB8;
+      
+      /* Green & Blue Theme */
+      --primary-green: #10B981;
+      --primary-green-hover: #059669;
+      --accent-blue: #0EA5E9;
+      --accent-blue-hover: #0284C7;
+      --cyan-glow: #06B6D4;
+      
+      --gradient-brand: linear-gradient(135deg, #10B981 0%, #0EA5E9 100%);
+      --gradient-card: linear-gradient(180deg, rgba(16, 185, 129, 0.05) 0%, rgba(14, 165, 233, 0.02) 100%);
+      --gradient-glow: linear-gradient(135deg, rgba(16, 185, 129, 0.2) 0%, rgba(14, 165, 233, 0.2) 100%);
+      
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --shadow-main: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+      --shadow-glow: 0 0 25px rgba(16, 185, 129, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Header */
+    header {
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border-color);
+      background: rgba(7, 15, 30, 0.8);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-container {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 1.25rem;
+      color: var(--text-main);
+    }
+
+    .logo-icon {
+      width: 36px;
+      height: 36px;
+      background: var(--gradient-brand);
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 15px rgba(16, 185, 129, 0.4);
+    }
+
+    .logo-text span {
+      background: var(--gradient-brand);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .badge-theme {
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      color: var(--primary-green);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Main Container */
+    main {
+      flex: 1;
+      max-width: 1100px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 32px 16px 64px;
+    }
+
+    /* Hero Section */
+    .hero {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .hero-title {
+      font-size: clamp(1.8rem, 5vw, 3rem);
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 12px;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-title .highlight {
+      background: var(--gradient-brand);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-subtitle {
+      color: var(--text-muted);
+      font-size: clamp(0.95rem, 2.5vw, 1.15rem);
+      max-width: 620px;
+      margin: 0 auto 32px;
+    }
+
+    /* Input Card */
+    .input-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      max-width: 720px;
+      margin: 0 auto;
+      box-shadow: var(--shadow-main);
+      position: relative;
+    }
+
+    .input-box::before {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      border-radius: var(--radius-lg);
+      padding: 1px;
+      background: var(--gradient-glow);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    .input-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .input-wrapper {
+        flex-direction: row;
+      }
+    }
+
+    .url-input-container {
+      position: relative;
+      flex: 1;
+    }
+
+    .url-input {
+      width: 100%;
+      height: 52px;
+      background: rgba(7, 15, 30, 0.7);
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 0 44px 0 16px;
+      color: var(--text-main);
+      font-size: 1rem;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    .url-input:focus {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.2);
+    }
+
+    .clear-btn {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: none;
+      padding: 4px;
+      border-radius: 50%;
+    }
+
+    .clear-btn:hover {
+      color: var(--text-main);
+    }
+
+    .btn-get {
+      height: 52px;
+      padding: 0 28px;
+      background: var(--gradient-brand);
+      border: none;
+      border-radius: var(--radius-md);
+      color: #070F1E;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-get:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-glow);
+    }
+
+    .btn-get:active {
+      transform: translateY(0);
+    }
+
+    /* Quick Samples */
+    .sample-section {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .sample-btn {
+      background: rgba(30, 52, 86, 0.5);
+      border: 1px solid var(--border-color);
+      color: var(--accent-blue);
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .sample-btn:hover {
+      background: rgba(14, 165, 233, 0.15);
+      border-color: var(--accent-blue);
+    }
+
+    /* Error / Warning Alert */
+    .alert-msg {
+      display: none;
+      max-width: 720px;
+      margin: 16px auto 0;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      color: #FCA5A5;
+      font-size: 0.9rem;
+      text-align: center;
+    }
+
+    /* Results Section */
+    .results-section {
+      display: none;
+      margin-top: 48px;
+      animation: fadeIn 0.3s ease-out forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .results-header {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 24px;
+      align-items: center;
+      text-align: center;
+    }
+
+    @media (min-width: 640px) {
+      .results-header {
+        flex-direction: row;
+        justify-content: space-between;
+        text-align: left;
+      }
+    }
+
+    .results-title {
+      font-size: 1.4rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .video-id-badge {
+      font-size: 0.85rem;
+      font-weight: 500;
+      background: rgba(14, 165, 233, 0.1);
+      color: var(--accent-blue);
+      padding: 3px 10px;
+      border-radius: 6px;
+      border: 1px solid rgba(14, 165, 233, 0.2);
+    }
+
+    /* Thumbnail Cards Grid */
+    .thumbnails-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+
+    @media (min-width: 640px) {
+      .thumbnails-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .thumb-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .thumb-card:hover {
+      border-color: var(--primary-green);
+      transform: translateY(-3px);
+    }
+
+    .thumb-card.featured {
+      grid-column: 1 / -1;
+      border-color: var(--primary-green);
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.08) 0%, var(--bg-card) 100%);
+    }
+
+    .thumb-preview-box {
+      position: relative;
+      background: #000;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .thumb-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.3s ease;
+    }
+
+    .thumb-card:hover .thumb-img {
+      transform: scale(1.02);
+    }
+
+    .badge-res {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(7, 15, 30, 0.85);
+      backdrop-filter: blur(8px);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--primary-green);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .thumb-details {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+      justify-content: space-between;
+    }
+
+    .thumb-info-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .thumb-label {
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--text-main);
+    }
+
+    .thumb-dim {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.05);
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-action {
+      flex: 1;
+      height: 44px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+      text-decoration: none;
+    }
+
+    .btn-download {
+      background: var(--primary-green);
+      color: #04271B;
+      border: none;
+    }
+
+    .btn-download:hover {
+      background: var(--primary-green-hover);
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+
+    .btn-secondary {
+      background: rgba(14, 165, 233, 0.1);
+      color: var(--accent-blue);
+      border-color: rgba(14, 165, 233, 0.3);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(14, 165, 233, 0.2);
+    }
+
+    /* Features / Instructions */
+    .features-section {
+      margin-top: 64px;
+      padding-top: 48px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .section-title {
+      text-align: center;
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 32px;
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    @media (min-width: 640px) {
+      .steps-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .step-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      text-align: center;
+      position: relative;
+    }
+
+    .step-num {
+      width: 40px;
+      height: 40px;
+      background: var(--gradient-brand);
+      color: #070F1E;
+      font-weight: 800;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 16px;
+      font-size: 1.1rem;
+    }
+
+    .step-card h3 {
+      font-size: 1.1rem;
+      margin-bottom: 8px;
+    }
+
+    .step-card p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    /* FAQ Section */
+    .faq-section {
+      margin-top: 48px;
+    }
+
+    .faq-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .faq-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 20px;
+    }
+
+    .faq-item h4 {
+      color: var(--primary-green);
+      font-size: 1rem;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .faq-item p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #10B981;
+      color: #04271B;
+      padding: 12px 24px;
+      border-radius: 30px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+      z-index: 1000;
+      transition: transform 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border-color);
+      padding: 24px 16px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      background: rgba(7, 15, 30, 0.9);
+    }
+
+    footer a {
+      color: var(--accent-blue);
+      text-decoration: none;
+    }
+
+    /* Modal for Full Image View */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.9);
+      z-index: 1000;
+      padding: 20px;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(10px);
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-content {
+      max-width: 90vw;
+      max-height: 85vh;
+      object-fit: contain;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: rgba(255, 255, 255, 0.1);
+      border: none;
+      color: #fff;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-close:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="header-container">
+      <a href="#" class="logo">
+        <div class="logo-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#070F1E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+        </div>
+        <div class="logo-text">YT <span>Snap</span></div>
+      </a>
+      <div class="badge-theme">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+          <circle cx="12" cy="12" r="10"></circle>
+        </svg>
+        Green & Blue Theme
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <h1 class="hero-title">
+        Download HD <span class="highlight">YouTube Thumbnails</span>
+      </h1>
+      <p class="hero-subtitle">
+        Get full resolution 4K, 1080p, and HD thumbnails from any YouTube video in seconds. Free, fast & no login needed.
+      </p>
+
+      <!-- Input Box -->
+      <div class="input-box">
+        <div class="input-wrapper">
+          <div class="url-input-container">
+            <input 
+              type="text" 
+              id="ytUrlInput" 
+              class="url-input" 
+              placeholder="Paste YouTube Video URL (e.g. https://youtu.be/...)"
+              autocomplete="off" 
+              spellcheck="false"
+            />
+            <button class="clear-btn" id="clearBtn" title="Clear URL">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+          <button class="btn-get" id="fetchBtn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            Get Thumbnail
+          </button>
+        </div>
+
+        <!-- Quick Try Samples -->
+        <div class="sample-section">
+          <span>Try sample:</span>
+          <button class="sample-btn" data-url="https://www.youtube.com/watch?v=dQw4w9WgXcQ">Rick Astley</button>
+          <button class="sample-btn" data-url="https://www.youtube.com/watch?v=jNQXAC9IVRw">First Video</button>
+          <button class="sample-btn" data-url="https://youtu.be/L_LUpnjgPso">Lo-Fi Chill</button>
+        </div>
+      </div>
+
+      <!-- Alert -->
+      <div class="alert-msg" id="alertBox"></div>
+    </section>
+
+    <!-- Results Section -->
+    <section class="results-section" id="resultsSection">
+      <div class="results-header">
+        <div class="results-title">
+          Available Thumbnails
+          <span class="video-id-badge" id="videoIdBadge">ID: --</span>
+        </div>
+      </div>
+
+      <div class="thumbnails-grid" id="thumbnailsGrid">
+        <!-- Cards generated by JavaScript -->
+      </div>
+    </section>
+
+    <!-- Steps / Features -->
+    <section class="features-section">
+      <h2 class="section-title">How to Download Thumbnails?</h2>
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-num">1</div>
+          <h3>Copy YouTube URL</h3>
+          <p>Open YouTube app or website and copy link of any video, Shorts, or live stream.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">2</div>
+          <h3>Paste Link Above</h3>
+          <p>Paste the copied video link into the search box and click "Get Thumbnail".</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">3</div>
+          <h3>Download Image</h3>
+          <p>Choose your preferred resolution (Ultra HD, HD, Standard) and click Download.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section class="faq-section">
+      <h2 class="section-title">Frequently Asked Questions</h2>
+      <div class="faq-grid">
+        <div class="faq-item">
+          <h4>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+            Is this YouTube Thumbnail Downloader free?
+          </h4>
+          <p>Yes! YT Snap is 100% free to use. You can download unlimited YouTube video thumbnails without any registration or hidden fees.</p>
+        </div>
+        <div class="faq-item">
+          <h4>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>
+            What resolutions are available?
+          </h4>
+          <p>Depending on what the video creator uploaded, you can get Maximum Resolution (1080p / 4K), High Quality (720p), Medium Quality (480p), and Standard Quality (360p).</p>
+        </div>
+        <div class="faq-item">
+          <h4>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+            Does it work for YouTube Shorts?
+          </h4>
+          <p>Yes! Simply paste the YouTube Shorts link (e.g., youtube.com/shorts/...) and our tool will extract the high-quality thumbnail automatically.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Image Modal -->
+  <div class="modal" id="imageModal">
+    <button class="modal-close" id="modalClose">&times;</button>
+    <img class="modal-content" id="modalImg" src="" alt="Full Preview">
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+      <polyline points="20 6 9 17 4 12"></polyline>
+    </svg>
+    <span id="toastMsg">Image link copied!</span>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <p>© 2026 YT Snap • Fast & Free YouTube Thumbnail Downloader • Designed with Green & Blue Theme</p>
+  </footer>
+
+  <script>
+    // DOM Elements
+    const ytUrlInput = document.getElementById('ytUrlInput');
+    const fetchBtn = document.getElementById('fetchBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const alertBox = document.getElementById('alertBox');
+    const resultsSection = document.getElementById('resultsSection');
+    const thumbnailsGrid = document.getElementById('thumbnailsGrid');
+    const videoIdBadge = document.getElementById('videoIdBadge');
+    const sampleBtns = document.querySelectorAll('.sample-btn');
+    const toast = document.getElementById('toast');
+    const toastMsg = document.getElementById('toastMsg');
+    const imageModal = document.getElementById('imageModal');
+    const modalImg = document.getElementById('modalImg');
+    const modalClose = document.getElementById('modalClose');
+
+    // YouTube URL Extractor (Regex for all types of YouTube URLs)
+    function extractVideoID(url) {
+      if (!url) return null;
+      url = url.trim();
+      
+      // Direct 11 character ID check
+      if (/^[a-zA-Z0-9_-]{11}$/.test(url)) {
+        return url;
+      }
+
+      const patterns = [
+        /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/|youtube\.com\/shorts\/)([a-zA-Z0-9_-]{11})/,
+        /youtube\.com\/live\/([a-zA-Z0-9_-]{11})/
+      ];
+
+      for (let pattern of patterns) {
+        const match = url.match(pattern);
+        if (match && match[1]) {
+          return match[1];
+        }
+      }
+
+      return null;
+    }
+
+    // Input Input/Clear state listener
+    ytUrlInput.addEventListener('input', () => {
+      clearBtn.style.display = ytUrlInput.value.trim() ? 'block' : 'none';
+      showAlert(false);
+    });
+
+    clearBtn.addEventListener('click', () => {
+      ytUrlInput.value = '';
+      clearBtn.style.display = 'none';
+      ytUrlInput.focus();
+      showAlert(false);
+    });
+
+    // Handle Fetch Thumbnail
+    function processFetch() {
+      const inputVal = ytUrlInput.value.trim();
+      if (!inputVal) {
+        showAlert(true, 'Please paste or enter a YouTube video URL.');
+        return;
+      }
+
+      const videoId = extractVideoID(inputVal);
+      if (!videoId) {
+        showAlert(true, 'Invalid YouTube URL. Please check the link and try again.');
+        resultsSection.style.display = 'none';
+        return;
+      }
+
+      showAlert(false);
+      renderThumbnails(videoId);
+    }
+
+    fetchBtn.addEventListener('click', processFetch);
+
+    ytUrlInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        processFetch();
+      }
+    });
+
+    // Sample buttons listener
+    sampleBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const sampleUrl = btn.getAttribute('data-url');
+        ytUrlInput.value = sampleUrl;
+        clearBtn.style.display = 'block';
+        processFetch();
+      });
+    });
+
+    // Alert display helper
+    function showAlert(show, message = '') {
+      if (show) {
+        alertBox.textContent = message;
+        alertBox.style.display = 'block';
+      } else {
+        alertBox.style.display = 'none';
+      }
+    }
+
+    // Render Thumbnail Cards
+    function renderThumbnails(videoId) {
+      videoIdBadge.textContent = `ID: ${videoId}`;
+
+      const resolutions = [
+        {
+          label: 'Ultra HD (Maximum Quality)',
+          quality: 'Max Resolution',
+          url: `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`,
+          fallbackUrl: `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`,
+          dimensions: '1920 x 1080',
+          featured: true
+        },
+        {
+          label: 'High Quality (HD)',
+          quality: '720p / HD',
+          url: `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`,
+          dimensions: '1280 x 720',
+          featured: false
+        },
+        {
+          label: 'Medium Quality (SD)',
+          quality: '480p / SD',
+          url: `https://img.youtube.com/vi/${videoId}/mqdefault.jpg`,
+          dimensions: '640 x 480',
+          featured: false
+        },
+        {
+          label: 'Standard Quality',
+          quality: '360p',
+          url: `https://img.youtube.com/vi/${videoId}/sddefault.jpg`,
+          dimensions: '480 x 360',
+          featured: false
+        }
+      ];
+
+      thumbnailsGrid.innerHTML = '';
+
+      resolutions.forEach(res => {
+        const card = document.createElement('div');
+        card.className = `thumb-card ${res.featured ? 'featured' : ''}`;
+
+        card.innerHTML = `
+          <div class="thumb-preview-box">
+            <span class="badge-res">${res.quality}</span>
+            <img 
+              src="${res.url}" 
+              alt="${res.label}" 
+              class="thumb-img" 
+              loading="lazy"
+              onerror="if(this.src !== '${res.fallbackUrl || ''}'){ this.src = '${res.fallbackUrl || ''}'; }"
+            />
+          </div>
+          <div class="thumb-details">
+            <div class="thumb-info-header">
+              <span class="thumb-label">${res.label}</span>
+              <span class="thumb-dim">${res.dimensions}</span>
+            </div>
+            <div class="action-buttons">
+              <button class="btn-action btn-secondary btn-preview" data-img="${res.url}">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+                View
+              </button>
+              <button class="btn-action btn-secondary btn-copy" data-link="${res.url}">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+                Copy Link
+              </button>
+              <button class="btn-action btn-download" data-url="${res.url}" data-filename="yt-thumbnail-${videoId}-${res.quality.toLowerCase().replace(/\s+/g, '-')}.jpg">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                Download
+              </button>
+            </div>
+          </div>
+        `;
+
+        thumbnailsGrid.appendChild(card);
+      });
+
+      resultsSection.style.display = 'block';
+      resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+      attachCardEvents();
+    }
+
+    // Attach click events to dynamic buttons
+    function attachCardEvents() {
+      // Preview modal
+      document.querySelectorAll('.btn-preview').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const imgUrl = e.currentTarget.getAttribute('data-img');
+          modalImg.src = imgUrl;
+          imageModal.classList.add('active');
+        });
+      });
+
+      // Copy link
+      document.querySelectorAll('.btn-copy').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const link = e.currentTarget.getAttribute('data-link');
+          navigator.clipboard.writeText(link).then(() => {
+            showToast('Thumbnail link copied to clipboard!');
+          }).catch(() => {
+            // Fallback
+            const el = document.createElement('textarea');
+            el.value = link;
+            document.body.appendChild(el);
+            el.select();
+            document.execCommand('copy');
+            document.body.removeChild(el);
+            showToast('Thumbnail link copied!');
+          });
+        });
+      });
+
+      // Download trigger
+      document.querySelectorAll('.btn-download').forEach(btn => {
+        btn.addEventListener('click', async (e) => {
+          const imgUrl = e.currentTarget.getAttribute('data-url');
+          const fileName = e.currentTarget.getAttribute('data-filename');
+          
+          try {
+            showToast('Starting download...');
+            const response = await fetch(imgUrl);
+            const blob = await response.blob();
+            const blobUrl = URL.createObjectURL(blob);
+            
+            const a = document.createElement('a');
+            a.href = blobUrl;
+            a.download = fileName;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(blobUrl);
+            showToast('Download complete!');
+          } catch (err) {
+            // Fallback: Open in new tab or trigger direct download link
+            window.open(imgUrl, '_blank');
+            showToast('Opened image in new tab for download!');
+          }
+        });
+      });
+    }
+
+    // Modal close listeners
+    modalClose.addEventListener('click', () => {
+      imageModal.classList.remove('active');
+    });
+
+    imageModal.addEventListener('click', (e) => {
+      if (e.target === imageModal) {
+        imageModal.classList.remove('active');
+      }
+    });
+
+    // Toast Notification helper
+    let toastTimeout;
+    function showToast(message) {
+      toastMsg.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3000);
+    }
+  </script>
+</body>
+</html>
